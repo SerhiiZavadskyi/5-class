@@ -13,7 +13,22 @@ export default function BookContents() {
 						Дроби(Квест)
 					</Link>
 				</li>
-				{/* Additional chapters can be added here */}
+				<li>
+					<Link
+						to="/division-with-remainder"
+						className="block p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+					>
+						Ділення з остачею
+					</Link>
+				</li>
+				<li>
+					<Link
+						to="/powers"
+						className="block p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+					>
+						Степінь числа
+					</Link>
+				</li>
 			</ul>
 		</div>
 	);
