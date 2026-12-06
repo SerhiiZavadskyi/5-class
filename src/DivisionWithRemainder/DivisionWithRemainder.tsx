@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import Feedback, { type AnswerFeedback } from "../lessons/Feedback";
+import LessonQuiz from "../lessons/LessonQuiz";
+import LessonHeader from "../lessons/LessonHeader";
+import useLessonScore from "../lessons/useLessonScore";
 
 const stages = [
     "1. Досліджуємо (Цукерки)",
@@ -102,17 +105,11 @@ export default function DivisionWithRemainder() {
     const [tab, setTab] = useState(0);
     const [candies, setCandies] = useState(20);
     const [friends, setFriends] = useState(6);
-    const [earned, setEarned] = useState(() => new Set<string>());
     const [theory, setTheory] = useState<AnswerFeedback>();
-    const [answered, setAnswered] = useState(0);
     const [mood, setMood] = useState("");
     const quotient = Math.floor(candies / friends);
     const remainder = candies % friends;
-    const score = earned.size * 10;
-
-    function award(id: string) {
-        setEarned((previous) => previous.has(id) ? previous : new Set([...previous, id]));
-    }
+    const { score, award } = useLessonScore();
 
     function switchTab(index: number) {
         setTab(index);
@@ -131,38 +128,8 @@ export default function DivisionWithRemainder() {
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-                <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
-                            ÷
-                        </div>
-                        <div>
-                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Математика • 5 клас НУШ</span>
-                            <h1 className="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight">Ділення з остачею</h1>
-                        </div>
-                    </div>
-
-                    <Link to="/" className="text-sm font-semibold text-indigo-700 hover:underline">← До змісту</Link>
-                    <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 px-4 py-1.5 rounded-2xl">
-                        <span className="text-xl">⭐</span>
-                        <div>
-                            <div className="text-xs text-amber-800 font-medium">Твої бали</div>
-                            <div className="text-base font-extrabold text-amber-600">{score} / 100</div>
-                        </div>
-                    </div>
-                </div>
-
-                <nav className="max-w-5xl mx-auto px-4 py-2 flex overflow-x-auto gap-2">
-                    {stages.map((stage, index) => (
-                        <button key={stage} type="button" onClick={() => switchTab(index)}
-                            aria-current={tab === index ? "step" : undefined}
-                            className={`whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition ${tab === index ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-                            {stage}
-                        </button>
-                    ))}
-                </nav>
-            </header>
+            <LessonHeader title="Ділення з остачею" icon="÷" awardIcon="⭐" theme="indigo"
+                stages={stages} activeStage={tab} onStageChange={switchTab} score={score} />
 
             <main className="grow max-w-5xl w-full mx-auto px-4 py-6">
 
@@ -370,30 +337,23 @@ export default function DivisionWithRemainder() {
                         <h2 className="text-2xl font-extrabold text-slate-800 mb-2">🏆 Фінальний бліц-тест</h2>
                         <p className="text-slate-600 mb-6 text-sm">Перевір свої знання! Кожна правильна відповідь принесе тобі +10 балів.</p>
 
-                        <div className="space-y-6">
-                            {quizQuestions.map((question) => (
-                                <QuizQuestion key={question.id} question={question} onAnswer={(correct) => {
-                                    setAnswered((count) => count + 1);
-                                    if (correct) award(question.id);
-                                }} />
-                            ))}
-                        </div>
+                        <LessonQuiz questions={quizQuestions} award={award}>
+                            <div className="mt-8 bg-linear-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 sm:p-8 text-white text-center shadow-lg">
+                                <div className="text-4xl mb-2">🎉</div>
+                                <h3 className="text-2xl font-extrabold mb-2">Урок завершено!</h3>
+                                <p className="text-emerald-100 text-lg mb-4">Твій фінальний результат: <span className="font-black text-2xl text-amber-300">{score}</span> зі 100 балів!</p>
 
-                        <div hidden={answered !== quizQuestions.length} className="mt-8 bg-linear-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 sm:p-8 text-white text-center shadow-lg">
-                            <div className="text-4xl mb-2">🎉</div>
-                            <h3 className="text-2xl font-extrabold mb-2">Урок завершено!</h3>
-                            <p className="text-emerald-100 text-lg mb-4">Твій фінальний результат: <span className="font-black text-2xl text-amber-300">{score}</span> зі 100 балів!</p>
-
-                            <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 max-w-md mx-auto">
-                                <p className="text-sm font-semibold mb-3">Оціни свій настрій та розуміння теми (Рефлексія):</p>
-                                <div className="flex justify-center gap-4 text-3xl">
-                                    <button onClick={() => setMood("🤩 Все легко!")} className="hover:scale-125 transition" title="Все зрозумів!">🤩</button>
-                                    <button onClick={() => setMood("🙂 Добре, але треба ще потренуватись")} className="hover:scale-125 transition" title="Добре">🙂</button>
-                                    <button onClick={() => setMood("🤔 Було складно")} className="hover:scale-125 transition" title="Було складно">🤔</button>
+                                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 max-w-md mx-auto">
+                                    <p className="text-sm font-semibold mb-3">Оціни свій настрій та розуміння теми (Рефлексія):</p>
+                                    <div className="flex justify-center gap-4 text-3xl">
+                                        <button onClick={() => setMood("🤩 Все легко!")} className="hover:scale-125 transition" title="Все зрозумів!">🤩</button>
+                                        <button onClick={() => setMood("🙂 Добре, але треба ще потренуватись")} className="hover:scale-125 transition" title="Добре">🙂</button>
+                                        <button onClick={() => setMood("🤔 Було складно")} className="hover:scale-125 transition" title="Було складно">🤔</button>
+                                    </div>
+                                    <p role="status" className="text-xs text-amber-200 mt-2 font-medium">{mood && `Дякую за відповідь! Твій статус: ${mood}`}</p>
                                 </div>
-                                <p role="status" className="text-xs text-amber-200 mt-2 font-medium">{mood && `Дякую за відповідь! Твій статус: ${mood}`}</p>
                             </div>
-                        </div>
+                        </LessonQuiz>
                     </div>
                 </section>
 
@@ -406,20 +366,7 @@ export default function DivisionWithRemainder() {
     );
 }
 
-type AnswerFeedback = { correct: boolean; message: string };
 type AwardPoints = (id: string) => void;
-
-function Feedback({ result }: { result?: AnswerFeedback }) {
-    return (
-        <div role="status">
-            {result && (
-                <p className={`mt-3 rounded-xl p-3 text-sm font-semibold ${result.correct ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
-                    {result.message}
-                </p>
-            )}
-        </div>
-    );
-}
 
 function Candies({ count }: { count: number }) {
     return Array.from({ length: count }, (_, index) => (
@@ -511,45 +458,5 @@ function LifeProblem({ task, award }: { task: (typeof lifeTasks)[number]; award:
             </div>
             <Feedback result={result} />
         </form>
-    );
-}
-
-function QuizQuestion({ question, onAnswer }: {
-    question: (typeof quizQuestions)[number];
-    onAnswer: (correct: boolean) => void;
-}) {
-    const [selected, setSelected] = useState<number>();
-    const correct = selected === question.correct;
-
-    function answer(index: number) {
-        setSelected(index);
-        onAnswer(index === question.correct);
-    }
-
-    return (
-        <fieldset className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <legend className="px-1 font-bold text-slate-800">{question.q}</legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {question.options.map((option, index) => {
-                    let color = "border-slate-300 bg-white text-slate-700 enabled:hover:border-indigo-500";
-                    if (selected !== undefined && index === question.correct) {
-                        color = "border-emerald-500 bg-emerald-100 text-emerald-800";
-                    } else if (selected === index) {
-                        color = "border-rose-500 bg-rose-100 text-rose-800";
-                    }
-                    return (
-                        <button key={option} type="button" disabled={selected !== undefined}
-                            aria-pressed={selected === index} onClick={() => answer(index)}
-                            className={`rounded-xl border px-4 py-2.5 font-bold transition ${color}`}>
-                            {option}
-                        </button>
-                    );
-                })}
-            </div>
-            <Feedback result={selected === undefined ? undefined : {
-                correct,
-                message: correct ? "✅ Точно в ціль! (+10 балів)" : `❌ Неправильно. Правильна відповідь: ${question.options[question.correct]}.`,
-            }} />
-        </fieldset>
     );
 }

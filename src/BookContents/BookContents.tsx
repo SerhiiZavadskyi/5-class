@@ -1,35 +1,20 @@
 import { Link } from "react-router-dom";
-//Book Contents
-export default function BookContents() {
+
+type LessonLink = { path: string; title: string };
+
+export default function BookContents({ lessons }: { lessons: LessonLink[] }) {
 	return (
-		<div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4">
+		<main className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4">
 			<h1 className="text-4xl font-bold mb-8">Зміст</h1>
 			<ul className="w-full max-w-md bg-white rounded-lg shadow-md p-6 space-y-4">
-				<li>
-					<Link
-						to="/fraction"
-						className="block p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-					>
-						Дроби(Квест)
-					</Link>
-				</li>
-				<li>
-					<Link
-						to="/division-with-remainder"
-						className="block p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-					>
-						Ділення з остачею
-					</Link>
-				</li>
-				<li>
-					<Link
-						to="/powers"
-						className="block p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-					>
-						Степінь числа
-					</Link>
-				</li>
+				{lessons.map(({ path, title }) => (
+					<li key={path}>
+						<Link to={path} className="block p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+							{title}
+						</Link>
+					</li>
+				))}
 			</ul>
-		</div>
+		</main>
 	);
 }

@@ -1,32 +1,20 @@
-import { Link, Routes, Route } from "react-router-dom";
-import Fraction from "./Fraction/Fraction";
+import { Routes, Route } from "react-router-dom";
 import BookContents from "./BookContents/BookContents";
 import DivisionWithRemainder from "./DivisionWithRemainder/DivisionWithRemainder";
+import Fraction from "./Fraction/Fraction";
 import Powers from "./Powers/Powers";
 
-function App() {
+const lessons = [
+	{ path: "/fraction", title: "Дроби(Квест)", Page: Fraction },
+	{ path: "/division-with-remainder", title: "Ділення з остачею", Page: DivisionWithRemainder },
+	{ path: "/powers", title: "Степінь числа", Page: Powers },
+];
+
+export default function App() {
 	return (
 		<Routes>
-			<Route path="/" element={<BookContents />} />
-			<Route
-				path="/fraction"
-				element={
-					<>
-						<nav aria-label="Навігація уроку" className="sticky top-0 z-50 border-b border-slate-200 bg-white">
-							<div className="mx-auto max-w-2xl px-4 py-3">
-								<Link to="/" className="text-sm font-semibold text-indigo-700 hover:underline">
-									← До змісту
-								</Link>
-							</div>
-						</nav>
-						<Fraction />
-					</>
-				}
-			/>
-			<Route path="/division-with-remainder" element={<DivisionWithRemainder />} />
-			<Route path="/powers" element={<Powers />} />
+			<Route path="/" element={<BookContents lessons={lessons} />} />
+			{lessons.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
 		</Routes>
 	);
 }
-
-export default App;

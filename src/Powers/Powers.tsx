@@ -1,5 +1,8 @@
 import { Fragment, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import Feedback, { type AnswerFeedback } from "../lessons/Feedback";
+import LessonQuiz from "../lessons/LessonQuiz";
+import LessonHeader from "../lessons/LessonHeader";
+import useLessonScore from "../lessons/useLessonScore";
 
 const stages = [
     "1. Досліджуємо (Лабораторія)",
@@ -81,19 +84,12 @@ const stepTasks = [
     },
 ];
 
-type Result = { correct: boolean; message: string };
 
 export default function Powers() {
     const [tab, setTab] = useState(0);
-    const [earned, setEarned] = useState(() => new Set<string>());
-    const [trap, setTrap] = useState<Result>();
-    const [quizAnswers, setQuizAnswers] = useState<Partial<Record<number, number>>>({});
+    const [trap, setTrap] = useState<AnswerFeedback>();
     const [mood, setMood] = useState("");
-    const score = earned.size * 10;
-
-    function award(id: string) {
-        setEarned((previous) => previous.has(id) ? previous : new Set([...previous, id]));
-    }
+    const { score, award } = useLessonScore();
 
     function switchTab(index: number) {
         setTab(index);
@@ -112,37 +108,8 @@ export default function Powers() {
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-                <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-black text-xl shadow-md">
-                            a<sup className="text-xs ml-0.5">n</sup>
-                        </div>
-                        <div>
-                            <span className="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md">Математика • 5 клас НУШ</span>
-                            <h1 className="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight">Степінь числа</h1>
-                        </div>
-                    </div>
-
-                    <Link to="/" className="text-sm font-semibold text-sky-800 hover:underline">← До змісту</Link>
-                    <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 px-4 py-1.5 rounded-2xl">
-                        <span className="text-xl">🏆</span>
-                        <div>
-                            <div className="text-xs text-amber-800 font-medium">Твої бали</div>
-                            <div className="text-base font-extrabold text-amber-600">{score} / 100</div>
-                        </div>
-                    </div>
-                </div>
-
-                <nav aria-label="Етапи уроку" className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 py-2">
-                    {stages.map((stage, index) => (
-                        <button key={stage} onClick={() => switchTab(index)} aria-current={tab === index ? "step" : undefined}
-                            className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition ${tab === index ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-                            {stage}
-                        </button>
-                    ))}
-                </nav>
-            </header>
+            <LessonHeader title="Степінь числа" icon={<>a<sup className="ml-0.5 text-xs">n</sup></>} awardIcon="🏆" theme="sky"
+                stages={stages} activeStage={tab} onStageChange={switchTab} score={score} />
 
             <main className="grow max-w-5xl w-full mx-auto px-4 py-6">
 
@@ -311,30 +278,23 @@ export default function Powers() {
                         <h2 className="text-2xl font-extrabold text-slate-800 mb-2">🏆 Фінальний бліц-тест</h2>
                         <p className="text-slate-600 mb-6 text-sm">Перевір свої знання! Кожна правильна відповідь принесе тобі +10 балів.</p>
 
-                        <div className="space-y-6">
-                            {quizQuestions.map((question, index) => (
-                                <QuizQuestion key={question.id} question={question} selected={quizAnswers[index]} onAnswer={(option) => {
-                                    setQuizAnswers((answers) => ({ ...answers, [index]: option }));
-                                    if (option === question.correct) award(question.id);
-                                }} />
-                            ))}
-                        </div>
+                        <LessonQuiz questions={quizQuestions} award={award}>
+                            <div className="mt-8 bg-linear-to-r from-sky-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white text-center shadow-lg">
+                                <div className="text-4xl mb-2">🎉</div>
+                                <h3 className="text-2xl font-extrabold mb-2">Урок завершено!</h3>
+                                <p className="text-sky-100 text-lg mb-4">Твій фінальний результат: <span className="font-black text-2xl text-amber-300">{score}</span> зі 100 балів!</p>
 
-                        <div hidden={Object.keys(quizAnswers).length !== quizQuestions.length} className="mt-8 bg-linear-to-r from-sky-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white text-center shadow-lg">
-                            <div className="text-4xl mb-2">🎉</div>
-                            <h3 className="text-2xl font-extrabold mb-2">Урок завершено!</h3>
-                            <p className="text-sky-100 text-lg mb-4">Твій фінальний результат: <span className="font-black text-2xl text-amber-300">{score}</span> зі 100 балів!</p>
-
-                            <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 max-w-md mx-auto">
-                                <p className="text-sm font-semibold mb-3">Оціни свій настрій та розуміння теми (Рефлексія):</p>
-                                <div className="flex justify-center gap-4 text-3xl">
-                                    <button onClick={() => setMood("🚀 Тема підкорена на 100%!")} className="hover:scale-125 transition" title="Все зрозумів!">🚀</button>
-                                    <button onClick={() => setMood("👍 Добре, але треба ще трохи практики")} className="hover:scale-125 transition" title="Добре">👍</button>
-                                    <button onClick={() => setMood("🤔 Треба повторити правила")} className="hover:scale-125 transition" title="Було складно">🤔</button>
+                                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 max-w-md mx-auto">
+                                    <p className="text-sm font-semibold mb-3">Оціни свій настрій та розуміння теми (Рефлексія):</p>
+                                    <div className="flex justify-center gap-4 text-3xl">
+                                        <button onClick={() => setMood("🚀 Тема підкорена на 100%!")} className="hover:scale-125 transition" title="Все зрозумів!">🚀</button>
+                                        <button onClick={() => setMood("👍 Добре, але треба ще трохи практики")} className="hover:scale-125 transition" title="Добре">👍</button>
+                                        <button onClick={() => setMood("🤔 Треба повторити правила")} className="hover:scale-125 transition" title="Було складно">🤔</button>
+                                    </div>
+                                    <p role="status" className="text-sm text-amber-200 mt-2 font-medium">{mood && `Дякую за відповідь! Твій статус: ${mood}`}</p>
                                 </div>
-                                <p role="status" className="text-sm text-amber-200 mt-2 font-medium">{mood && `Дякую за відповідь! Твій статус: ${mood}`}</p>
                             </div>
-                        </div>
+                        </LessonQuiz>
                     </div>
                 </section>
 
@@ -419,16 +379,6 @@ function PowerLab() {
     );
 }
 
-function Feedback({ result }: { result?: Result }) {
-    return (
-        <div role="status">
-            {result && <p className={`mt-3 rounded-xl p-3 text-sm font-semibold ${result.correct ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}`}>
-                {result.message}
-            </p>}
-        </div>
-    );
-}
-
 function PracticeForm({ label, answer, success, retry, onCorrect }: {
     label: string;
     answer: number;
@@ -436,7 +386,7 @@ function PracticeForm({ label, answer, success, retry, onCorrect }: {
     retry: string;
     onCorrect: () => void;
 }) {
-    const [result, setResult] = useState<Result>();
+    const [result, setResult] = useState<AnswerFeedback>();
 
     function check(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -472,39 +422,5 @@ function Trainer({ award }: { award: (id: string) => void }) {
                 <button disabled={index === trainerTasks.length - 1} className="disabled:invisible" onClick={() => setIndex(index + 1)}>Наступне завдання →</button>
             </div>
         </div>
-    );
-}
-
-function QuizQuestion({ question, selected, onAnswer }: {
-    question: (typeof quizQuestions)[number];
-    selected?: number;
-    onAnswer: (option: number) => void;
-}) {
-    const correct = selected === question.correct;
-
-    return (
-        <fieldset className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <legend className="px-1 font-bold">{question.q}</legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {question.options.map((option, index) => {
-                    let color = "border-slate-300 bg-white enabled:hover:border-sky-500";
-                    if (selected !== undefined && index === question.correct) {
-                        color = "border-emerald-500 bg-emerald-100 text-emerald-800";
-                    } else if (selected === index) {
-                        color = "border-rose-500 bg-rose-100 text-rose-800";
-                    }
-                    return (
-                        <button key={option} disabled={selected !== undefined} aria-pressed={selected === index}
-                            className={`rounded-xl border px-3 py-2.5 font-bold ${color}`} onClick={() => onAnswer(index)}>
-                            {option}
-                        </button>
-                    );
-                })}
-            </div>
-            <Feedback result={selected === undefined ? undefined : {
-                correct,
-                message: correct ? "✅ Точно в ціль! (+10 балів)" : `❌ Неправильно. Правильна відповідь: ${question.options[question.correct]}.`,
-            }} />
-        </fieldset>
     );
 }
